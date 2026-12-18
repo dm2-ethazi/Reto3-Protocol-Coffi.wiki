@@ -8,14 +8,14 @@ El equipo Protocol-Coffi construye el Anuario Digital de Hogwarts del Reto 3 (mo
 |---|---|
 | Cliente | Departamento de IT de Hogwarts |
 | Contrato técnico | Versión 3.5 (26 de noviembre de 2026) |
-| Plazo | 3 semanas, del 24 de noviembre al 15 de diciembre de 2026 |
+| Plazo | Del 24 de noviembre al 18 de diciembre de 2026 |
 | Equipo | Protocol-Coffi (Jairo Beneitez, Carlos Méndez e Iván Salazar) |
 | Repositorio | https://github.com/dm2-ethazi/Reto3-Protocol-Coffi |
 | Versión entregada | `v1.0.0` (tag sobre `main`, 18 de diciembre de 2026) |
 
 ## Estado actual
 
-La rama `main` tiene la versión entregable (`v1.0.0`) y `develop` la integración; las dos tienen el mismo contenido. Todo el código, la documentación y las evidencias están integrados en `main`. En el remoto quedan ramas `feature/*` y `fix/*` antiguas: casi todas están fusionadas en `main` y las dos que no lo están (`feature/api` y `feature/api-desktop`) son instantáneas viejas cuyo contenido ya quedó integrado o sustituido. No hay trabajo pendiente en ellas.
+La rama `main` tiene la versión entregable y `develop` la integración; las dos tienen el mismo contenido. `main` va por delante del tag `v1.0.0`: incluye el icono definitivo y el botón del micrófono de Android, que el APK publicado ya lleva. Todo el código, la documentación y las evidencias están integrados en `main`. En el remoto quedan ramas `feature/*` y `fix/*` antiguas: casi todas están fusionadas en `main` y las dos que no lo están (`feature/api` y `feature/api-desktop`) son instantáneas viejas cuyo contenido ya quedó integrado o sustituido. No hay trabajo pendiente en ellas.
 
 La release [v1.0.0](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/releases/tag/v1.0.0) incluye:
 
@@ -72,4 +72,4 @@ La wiki resume el proyecto. La documentación completa está en `docs/` y en el 
 
 ## Estado de esta wiki
 
-Esta wiki se actualizó el 18 de diciembre de 2026 a partir de `main` (`11fdb16`, tag `v1.0.0`). Las páginas enlazan a los documentos del repositorio para que cualquier dato se pueda comprobar en su fuente.
+Esta wiki se actualizó el 18 de diciembre de 2026 a partir de `main` (`951c48c`, posterior al tag `v1.0.0`). Las páginas enlazan a los documentos del repositorio para que cualquier dato se pueda comprobar en su fuente.

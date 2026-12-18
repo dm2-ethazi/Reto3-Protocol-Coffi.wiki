@@ -2,7 +2,7 @@
 
 ## Vista rápida
 
-Todo el contenido está integrado en `main` (tag `v1.0.0`) y en `develop`. En el remoto quedan ramas `feature/*` y `fix/*` de trabajo: casi todas están fusionadas y las dos que no lo están (`feature/api` y `feature/api-desktop`) son instantáneas antiguas ya superadas por `main`. No hay ninguna integración pendiente.
+Todo el contenido está integrado en `main` y en `develop`. El tag `v1.0.0` es anterior al último arreglo de Android (icono y micrófono). En el remoto quedan ramas `feature/*` y `fix/*` de trabajo: casi todas están fusionadas y las dos que no lo están (`feature/api` y `feature/api-desktop`) son instantáneas antiguas ya superadas por `main`. No hay ninguna integración pendiente.
 
 | Carpeta | Contenido | Documento |
 |---|---|---|

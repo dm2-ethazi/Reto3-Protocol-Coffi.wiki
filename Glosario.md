@@ -27,7 +27,7 @@ Términos del contrato y del proyecto explicados en lenguaje sencillo.
 | **row_hash** | Huella de los campos de la fuente. Si no cambia, la importación no actualiza nada. |
 | **ANR1** | Formato binario propio de copia de seguridad v2. Reúne tablas CSV, documentos XML y medios, con índice, CRC32 y sha256. No incluye cuentas ni sesiones. |
 | **CRC32 / sha256** | Comprobaciones de integridad: CRC32 detecta daños y sha256 confirma el contenido. |
-| **Snapshot / copia** | Fichero `.anr` generado en un momento concreto. Se crea, verifica, descarga y restaura con permiso de administración. |
+| **Snapshot / copia** | Fichero `.anr` generado en un momento concreto. Se crea, verifica y descarga con permiso de administración, y se recupera en el servidor con el anuario vacío. |
 | **verify / reconcile / rebuild** | Modos de mantenimiento: comparar capas sin corregir, crear el XML que falte sin pisar lo existente y regenerar la copia binaria. |
 | **Medio** | Retrato o vídeo de un personaje. Los bytes están en `data/media` y sus metadatos en la tabla `medio`. |
 | **Range / ETag** | Cabeceras HTTP que permiten descargar un vídeo por partes y validar caché. |

@@ -108,8 +108,8 @@ manifiesto JSON       fecha, contenido y sha256 del conjunto
 - Contiene tablas en CSV, documentos XML y medios (se pueden omitir con `incluir_medios: false`).
 - **No** contiene cuentas ni sesiones.
 - Se escribe en un temporal y se renombra; un byte alterado da `BINARY_CORRUPTED` con el nombre de la entrada.
-- Crear, verificar, descargar y restaurar se hace con permiso `admin` y con el cerrojo de copia si ya hay una operación en curso.
-- La carga en una instalación vacía se hace con `app.cli.cargar_snapshot`; si ya hay datos, se niega sin cambiar nada.
+- Crear, verificar y descargar se hace con permiso `admin`, y solo puede haber una operación de copia en curso. El modo `restore` de la API verifica la copia y la extrae en `data/restored/<id>`; no cambia los datos del anuario.
+- Para recuperar los datos hay que cargarla en una instalación vacía con `app.cli.cargar_snapshot`; si ya hay datos, se niega sin cambiar nada.
 
 ![Secuencia de la copia](https://raw.githubusercontent.com/dm2-ethazi/Reto3-Protocol-Coffi/main/docs/uml/13-secuencia-copia.png)
 

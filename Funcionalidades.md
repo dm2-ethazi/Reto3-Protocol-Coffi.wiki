@@ -64,6 +64,6 @@ Escape room en primera persona (URP) para Windows de 64 bits.
 - **Búsqueda:** nombre propio y alias por palabra o prefijo, sin tildes ni mayúsculas; solo nombres propios y sin alias prestados.
 - **Edición sin conflictos:** cada dato tiene un dueño; las importaciones respetan lo editado y `restore-source` devuelve el valor original.
 - **Medios:** retratos y vídeos de hasta 60 s con ficheros en `data/media`, `Range`/`ETag`, validación real de contenido y subida reanudable de vídeo.
-- **Copias:** ANR1 v2 con índice, CRC32 y sha256, creada, verificada y restaurada con permiso de administración.
+- **Copias:** ANR1 v2 con índice, CRC32 y sha256, creada, verificada y descargada con permiso de administración. Los datos se recuperan en el servidor, con el anuario vacío.
 - **Logs:** JSON por línea con `request_id`, nivel, ruta, estado y duración; nunca incluyen tokens ni contraseñas.
 - **Accesibilidad:** misma lista de criterios para los tres clientes (contraste, teclado, foco visible, lector de pantalla, tamaño de objetivo, movimiento reducido). El escritorio tiene auditoría propia en [docs/evidencias/desktop-a11y.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/main/docs/evidencias/desktop-a11y.md).

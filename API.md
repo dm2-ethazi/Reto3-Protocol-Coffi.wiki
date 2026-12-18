@@ -60,7 +60,7 @@ La búsqueda `q=` busca por palabra o prefijo de palabra en el nombre propio y e
 | GET | `/api/v1/imports?page=1&size=25` | Importaciones, la más reciente primero, con `conservados_por_almacen` |
 | POST | `/api/v1/persistence/run` y GET `/{run_id}` | `verify`, `reconcile` o `rebuild` de forma asíncrona |
 | GET | `/api/v1/characters/{slug}/trace` | Presencia y checksum del personaje en cada capa |
-| POST/GET | `/api/v1/snapshots` | Crea, verifica, descarga o restaura copias ANR1 v2 (solo `admin`) |
+| POST/GET | `/api/v1/snapshots` | Crea, lista y verifica copias ANR1 v2, o las extrae en una carpeta del servidor con `restore` (solo `admin`) |
 
 ### Catálogo de consultas XML (Q1–Q6)
 

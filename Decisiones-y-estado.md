@@ -49,7 +49,7 @@ La red del centro bloquea el puerto 7844 que necesita Cloudflare Quick Tunnel. E
 
 ## Estado del proyecto
 
-- `main` = `develop` = versión `v1.0.0` (tag `v1.0.0`, 18 de diciembre de 2026). Todo está integrado.
+- `main` y `develop` tienen el mismo contenido. Parten del tag `v1.0.0` (18 de diciembre de 2026) y añaden el icono definitivo y el botón del micrófono de Android (PR #51 y #52), ya incluidos en el APK publicado.
 - Release publicada con `anuario-desktop.jar`, `anuario-android.apk`, `anuario-juego-windows.zip`, los PDF de manuales, proceso y defensa, y `SHA256SUMS.txt`.
 - Pruebas: escritorio con 78 pruebas y 83,17 % de líneas (mínimo 80 %); backend con cobertura mínima del 85 %; prueba integrada del servidor con 82 comprobaciones correctas; SQL con `test_schema.sh`.
 - Documentación completa en `docs/`: manuales, persistencia, decisiones, 14 diagramas UML, API (OpenAPI y Postman), proceso, defensa, decálogo y evidencias de backend, Android, Unity y escritorio.

@@ -30,10 +30,10 @@
 |---|---|---|
 | El JAR no se abre | Falta Java 21 o se ejecuta otra versión | Ejecútalo desde una terminal y comprueba que `java -version` indica la 21 |
 | No conecta con otro servidor | La dirección va fijada al compilar | Compila con `mvn -B package -DskipTests -Danuario.api.url=https://tu-servidor/api/v1` |
-| El texto se ve pequeño o un control no cabe | Escala o tamaño de ventana | Usa 100, 115 o 130 % en Ajustes o maximiza la ventana. El mínimo de la ventana principal es 1024 × 700 |
+| El texto se ve pequeño o un control no cabe | Tamaño de ventana | Maximiza la ventana. El mínimo de la ventana principal es 1024 × 700 |
 | No sé qué significa un error | Código de la API | El mensaje muestra `code` y `request_id`; el log está en `~/.anuario-desktop/logs/` |
 | Quiero recuperar un campo editado | Restauración | Abre la ficha y usa **Restaurar** en el campo o en el bloque de restauración |
-| Quiero volver a la interfaz anterior de atajos | Uso | Mantén pulsado Alt: Ribbon Tips muestra la combinación sobre cada control tras 600 ms; al soltar Alt desaparece |
+| ¿Cómo veo los atajos de teclado? | Uso | Mantén pulsado Alt: Ribbon Tips muestra la combinación sobre cada control tras 600 ms; al soltar Alt desaparece |
 | Los avisos de teclado no se ven con Alt | Otro programa captura Alt o se pulsa muy rápido | Mantén Alt al menos un segundo con la ventana activa |
 
 ## Android
