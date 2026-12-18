@@ -51,9 +51,10 @@ Se aplican con `sql/apply.sh` en orden y cada una se registra en `migracion` con
 | `013_anuario_usuarios.sql` | `personaje.varitas` y tabla `usuario` (contraseña PBKDF2, rol admin/basico) |
 | `014_importacion_conservados_almacen.sql` | Desglose `conservados_relational` y `conservados_xml` |
 | `015_admin_protegido.sql` | Cuenta protegida `usuario.protegido` con triggers e índice único parcial |
-| `016_permisos.sh` | Rol limitado `coffi_api` y permisos para la API |
+| `016_sesiones.sql` | Tabla `sesion` (SHA-256 del token y caducidad), retirada de la columna `usuario.token` y función `f_revocar_sesiones()` |
+| `016_permisos.sh` | Script de apoyo: rol limitado `coffi_api` y permisos para la API |
 
-Las sesiones se guardan en PostgreSQL con el SHA-256 del token y su caducidad (`backend/README.md`).
+Las sesiones viven en la tabla `sesion`: en PostgreSQL solo se guarda el SHA-256 del token y su caducidad (`backend/README.md`).
 
 ### Consultas Q1–Q5 (SQL)
 

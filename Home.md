@@ -15,7 +15,7 @@ El equipo Protocol-Coffi construye el Anuario Digital de Hogwarts del Reto 3 (mo
 
 ## Estado actual
 
-La rama `main` tiene la versión entregable (`v1.0.0`) y `develop` la integración; las dos tienen el mismo contenido. Todo el código, la documentación y las evidencias están integrados en `main`. Las ramas `feature/*` fueron ramas de trabajo y ya no contienen trabajo pendiente.
+La rama `main` tiene la versión entregable (`v1.0.0`) y `develop` la integración; las dos tienen el mismo contenido. Todo el código, la documentación y las evidencias están integrados en `main`. En el remoto quedan ramas `feature/*` y `fix/*` antiguas: casi todas están fusionadas en `main` y las dos que no lo están (`feature/api` y `feature/api-desktop`) son instantáneas viejas cuyo contenido ya quedó integrado o sustituido. No hay trabajo pendiente en ellas.
 
 La release [v1.0.0](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/releases/tag/v1.0.0) incluye:
 

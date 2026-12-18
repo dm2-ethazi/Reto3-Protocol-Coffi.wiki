@@ -2,7 +2,7 @@
 
 ## Vista rápida
 
-Todo el contenido está integrado en `main` (tag `v1.0.0`) y en `develop`. Las ramas `feature/*` fueron ramas de trabajo: su contenido ya está fusionado y no hay ninguna integración pendiente.
+Todo el contenido está integrado en `main` (tag `v1.0.0`) y en `develop`. En el remoto quedan ramas `feature/*` y `fix/*` de trabajo: casi todas están fusionadas y las dos que no lo están (`feature/api` y `feature/api-desktop`) son instantáneas antiguas ya superadas por `main`. No hay ninguna integración pendiente.
 
 | Carpeta | Contenido | Documento |
 |---|---|---|
@@ -43,7 +43,7 @@ La API se organiza en routers → servicios → repositorios. No hay ORM: el SQL
 
 ## SQL (`sql/`)
 
-- Migraciones numeradas e idempotentes `001` a `016`. Se aplican con `sql/apply.sh` y se registran en la tabla `migracion` con su checksum.
+- Migraciones numeradas e idempotentes `001`–`015` más `016_sesiones.sql` (tabla `sesion`). Se aplican con `sql/apply.sh` y se registran en la tabla `migracion` con su checksum.
 - `016_permisos.sh` crea el rol limitado `coffi_api` que usa la API y retira permisos sobrantes.
 - `queries/` contiene las consultas Q1–Q5 de §5.2 con sus evidencias `EXPLAIN`.
 - `tests/test_schema.sh` levanta un PostgreSQL 16 temporal y prueba migraciones, restricciones, índices y consultas.

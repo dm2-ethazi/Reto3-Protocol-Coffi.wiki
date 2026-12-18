@@ -26,7 +26,7 @@ El análisis del proceso está en [docs/proceso.md](https://github.com/dm2-ethaz
 
 - **`main`**: versión entregable. Recibe la pull request de entrega desde `develop` y lleva el tag `v1.0.0`.
 - **`develop`**: integración del sprint.
-- **`feature/*`**: una rama por apartado (`api`, `sql`, `android`, `desktop`, `unity`, `infra`, `docs`). Se borra al integrar. Las ramas antiguas que sigan en el repositorio remoto son históricas: su contenido ya está en `main` y `develop`.
+- **`feature/*` y `fix/*`**: una rama por apartado o corrección. Se borra al integrar. En el remoto quedan algunas ramas antiguas; casi todas están fusionadas y las dos que no (`feature/api` y `feature/api-desktop`) son instantáneas viejas ya superadas por `main`.
 
 Normas de trabajo del contrato:
 
