@@ -2,7 +2,7 @@
 
 Bienvenido a la wiki del repositorio [dm2-ethazi/Reto3-Protocol-Coffi](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi).
 
-Anuario Digital de Hogwarts del Reto 3 (modelo ETHAZI, DM2). El equipo Protocol-Coffi construye un backend con API, cinco formas de persistencia y tres clientes: escritorio JavaFX, Unity 3D y Android.
+El equipo Protocol-Coffi construye el Anuario Digital de Hogwarts del Reto 3 (modelo ETHAZI, DM2): una API con cinco formas de persistencia y tres clientes (escritorio JavaFX, juego Unity y app Android).
 
 | Dato | Valor |
 |---|---|
@@ -11,51 +11,65 @@ Anuario Digital de Hogwarts del Reto 3 (modelo ETHAZI, DM2). El equipo Protocol-
 | Plazo | 3 semanas, del 24 de noviembre al 15 de diciembre de 2026 |
 | Equipo | Protocol-Coffi (Jairo Beneitez, Carlos Méndez e Iván Salazar) |
 | Repositorio | https://github.com/dm2-ethazi/Reto3-Protocol-Coffi |
+| Versión entregada | `v1.0.0` (tag sobre `main`, 18 de diciembre de 2026) |
+
+## Estado actual
+
+La rama `main` tiene la versión entregable (`v1.0.0`) y `develop` la integración; las dos tienen el mismo contenido. Todo el código, la documentación y las evidencias están integrados en `main`. Las ramas `feature/*` fueron ramas de trabajo y ya no contienen trabajo pendiente.
+
+La release [v1.0.0](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/releases/tag/v1.0.0) incluye:
+
+- `anuario-desktop.jar` (Windows y Linux), `anuario-android.apk` y `anuario-juego-windows.zip`.
+- `Manual-de-instalacion.pdf`, `Manual-de-uso.pdf`, `Analisis-del-proceso.pdf` y `Guion-de-la-defensa.pdf`.
+- `SHA256SUMS.txt` con las huellas de los binarios.
+
+![Despliegue](https://raw.githubusercontent.com/dm2-ethazi/Reto3-Protocol-Coffi/main/docs/uml/01-despliegue.png)
 
 ## Páginas de la wiki
 
 | Página | Qué contiene |
 |---|---|
-| [Equipo y organización](Equipo) | Integrantes, roles, sprints, ramas, issues y normas de trabajo. |
+| [Equipo y organización](Equipo) | Integrantes, reparto real del trabajo, ramas, issues, hooks y análisis del proceso. |
 | [Arquitectura general](Arquitectura) | Clientes, API, persistencia, capas, recorrido del dato y despliegue. |
-| [Módulos del proyecto](Modulos) | Qué hay en cada carpeta y en cada rama del repositorio. |
-| [Puesta en marcha](Puesta-en-marcha) | Requisitos y arranque por componentes y apps: backend, PostgreSQL, BaseX, relevo, escritorio, Android y Unity. |
-| [Uso de la API](API) | Direcciones, autenticación, rutas, ejemplos, consultas XML y errores. |
+| [Módulos del proyecto](Modulos) | Qué hay en cada carpeta del repositorio. |
+| [Puesta en marcha](Puesta-en-marcha) | Requisitos y arranque del servidor, el relevo y las tres aplicaciones. |
+| [Uso de la API](API) | Autenticación, rutas, capas, consultas XML y errores. |
 | [Base de datos](Base-de-datos) | PostgreSQL objeto-relacional, BaseX, CSV, medios, ANR1 y trazabilidad. |
 | [Funcionalidades](Funcionalidades) | Qué hace cada cliente y qué funciones son transversales. |
-| [Manuales de usuario](Manuales) | Enlaces a los manuales de instalación y de uso de cada módulo. |
-| [Desarrollo y pruebas](Desarrollo) | Compilación, pruebas, CI, hooks y convenciones de código. |
-| [Seguridad](Seguridad) | Tokens, roles, contraseñas, secretos, límites y medios. |
+| [Manuales de usuario](Manuales) | Enlaces a los manuales y a la documentación de cada módulo. |
+| [Desarrollo y pruebas](Desarrollo) | Compilación, pruebas, CI, hooks y convenciones. |
+| [Seguridad](Seguridad) | Sesiones, permisos, contraseñas, token del juego, límites y secretos. |
 | [Problemas frecuentes](Problemas-frecuentes) | Errores habituales y cómo resolverlos. |
-| [Decisiones y estado](Decisiones-y-estado) | Decisiones técnicas, decisiones abiertas y estado del proyecto. |
-| [Glosario](Glosario) | Términos del contrato explicados en lenguaje sencillo. |
+| [Decisiones y estado](Decisiones-y-estado) | Decisiones técnicas, diferencias con el contrato y pendientes reales. |
+| [Glosario](Glosario) | Términos del proyecto explicados en lenguaje sencillo. |
+
+## Documentación dentro del repositorio (rama `main`)
+
+La wiki resume el proyecto. La documentación completa está en `docs/` y en el README de cada módulo:
+
+| Documento | Qué contiene |
+|---|---|
+| [docs/README.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/main/docs/README.md) | Índice de toda la documentación y evidencias. |
+| [docs/instalacion.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/main/docs/instalacion.md) | Manual de instalación del servidor y de las tres aplicaciones. |
+| [docs/uso.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/main/docs/uso.md) | Manual de uso del escritorio, Android y el juego, con capturas. |
+| [docs/persistencia.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/main/docs/persistencia.md) | Flujo del dato y qué guarda cada capa. |
+| [docs/decisiones.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/main/docs/decisiones.md) | Decisiones técnicas y diferencias respecto al contrato. |
+| [docs/uml/README.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/main/docs/uml/README.md) | 14 diagramas UML en Mermaid (`.mmd`) y PNG. |
+| [docs/api/README.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/main/docs/api/README.md) | `openapi.json`, colección de Postman y script que la regenera. |
+| [docs/proceso.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/main/docs/proceso.md) | Análisis del trabajo en Git con cifras y mejoras. |
+| [docs/defensa.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/main/docs/defensa.md) | Guion de la demostración y preguntas previsibles. |
+| [docs/decalogo.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/main/docs/decalogo.md) | El decálogo del buen programa aplicado al proyecto. |
+| [docs/javafx-codigo.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/main/docs/javafx-codigo.md) | Arquitectura y recorrido del cliente JavaFX. |
+| [docs/ci.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/main/docs/ci.md) | Integración continua y hooks. |
 
 ## Por dónde empezar
 
 - **Si vienes nuevo al proyecto:** lee primero [Arquitectura general](Arquitectura) y después [Módulos del proyecto](Modulos).
 - **Si vas a instalar y arrancar el sistema:** sigue [Puesta en marcha](Puesta-en-marcha).
-- **Si vas a usar la aplicación de escritorio:** lee [Manuales de usuario](Manuales) y [docs/javafx-codigo.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/feature/desktop/docs/javafx-codigo.md).
+- **Si vas a usar una aplicación:** consulta [Manuales de usuario](Manuales).
 - **Si vas a consumir la API:** empieza por [Uso de la API](API).
 - **Si vas a desarrollar o revisar un cambio:** lee [Desarrollo y pruebas](Desarrollo) y [Equipo y organización](Equipo).
 
-## Documentación de cada módulo
-
-Algunos módulos tienen su propia documentación dentro de su carpeta y en su rama:
-
-| Documento | Dónde está |
-|---|---|
-| Escritorio JavaFX: índice, arquitectura del código, accesibilidad y maquetación | [desktop/README.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/feature/desktop/desktop/README.md), [docs/javafx-codigo.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/feature/desktop/docs/javafx-codigo.md), [docs/evidencias/desktop-a11y.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/feature/desktop/docs/evidencias/desktop-a11y.md), [evidencias de maquetación](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/feature/desktop/docs/evidencias/desktop/maquetacion/README.md) (rama `feature/desktop`) |
-| Manuales de instalación y uso del escritorio | `desktop/MANUAL_INSTALACION.md` y `desktop/MANUAL_USUARIO.md`: preparados en la copia local, pendientes de confirmar y subir a `feature/desktop` |
-| API del backend | [backend/README.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/develop/backend/README.md) (rama `develop`; cambios nuevos en `feature/api-desktop`) |
-| SQL y PostgreSQL | [sql/README.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/develop/sql/README.md) (rama `develop`) |
-| Android | [android/README.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/feature/android/android/README.md) (rama `feature/android`) |
-| Unity | [unity/README.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/feature/unity-escenario/unity/README.md) (rama `feature/unity-escenario`) |
-| Integración continua y hooks | [docs/ci.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/develop/docs/ci.md) (rama `develop`) |
-
 ## Estado de esta wiki
 
-Esta wiki describe el contrato técnico v3.5 y lo que hay en las ramas del repositorio a fecha del 16 de diciembre de 2026. Las páginas están en la pestaña **Wiki** de GitHub; no hay copias `.md` de la wiki dentro de `docs/` en el repositorio.
-
-El contrato pide otros documentos dentro de `docs/`: manual general de instalación y uso, flujo y persistencia, decisiones técnicas, evidencias de pruebas, diagramas UML, colección de la API, análisis del proceso y guion de la defensa. El escritorio ya aporta `docs/javafx-codigo.md` y capturas en `docs/evidencias/desktop/` (accesibilidad y maquetación). Siguen pendientes `docs/uml/`, `docs/api/`, `docs/proceso.md`, `docs/defensa.md` y los documentos conjuntos de persistencia, decisiones y evidencias. Consulta [Decisiones y estado](Decisiones-y-estado) para ver qué falta.
-
-Volver al [README del repositorio](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/main/README.md).
+Esta wiki se actualizó el 18 de diciembre de 2026 a partir de `main` (`11fdb16`, tag `v1.0.0`). Las páginas enlazan a los documentos del repositorio para que cualquier dato se pueda comprobar en su fuente.

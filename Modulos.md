@@ -2,212 +2,98 @@
 
 ## Vista rápida
 
-| Carpeta | Contenido | Rama con el código completo |
+Todo el contenido está integrado en `main` (tag `v1.0.0`) y en `develop`. Las ramas `feature/*` fueron ramas de trabajo: su contenido ya está fusionado y no hay ninguna integración pendiente.
+
+| Carpeta | Contenido | Documento |
 |---|---|---|
-| `backend/` | API FastAPI por capas, pruebas y README | `develop`; cambios nuevos en `feature/api-desktop` |
-| `sql/` | Migraciones numeradas, consultas objeto-relacionales, evidencias `EXPLAIN` y pruebas | `develop`; migración `014` en `feature/api-desktop` |
-| `docker/` | Imagen y arranque de BaseX 11 | `develop` |
-| `relay/` | Worker de Cloudflare y agente local del relevo público | `develop` |
-| `scripts/` | Arranque del núcleo, relevo, túnel, prueba de tokens y del relevo | `develop` |
-| `desktop/` | Cliente de escritorio JavaFX 21, pruebas y documentación | `feature/desktop` |
-| `android/` | App Android nativa (Kotlin y Jetpack Compose) | `feature/android` |
-| `unity/` | Proyecto Unity 6 (URP) «La Sala de los Retratos» | `feature/unity-escenario` |
-| `docs/` | `docs/javafx-codigo.md` y capturas de evidencias del escritorio; en `develop`, `docs/ci.md` | `feature/desktop` y `develop` |
-| `openapi/` | Reservada para la copia de `openapi.json` y la colección de peticiones | Pendiente |
-| `data/` | Datos generados al ejecutar: JSON de origen, medios, snapshots, restauraciones, logs y datos del relevo | No se versiona |
-| `media/` | Reservada para medios | Solo `.gitkeep` |
-| `.githooks/` | Hooks locales versionados | `develop` |
-| `.github/workflows/` | Integración continua: `ci.yml` en `develop` y `desktop.yml` en `feature/desktop` | `develop` y `feature/desktop` |
+| `backend/` | API FastAPI por capas, pruebas, esquemas XSD, Dockerfile y README | [backend/README.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/main/backend/README.md) |
+| `sql/` | Migraciones `001`–`016`, consultas objeto-relacionales, evidencias `EXPLAIN` y pruebas | [sql/README.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/main/sql/README.md) |
+| `desktop/` | Cliente JavaFX 21, pruebas, recursos y README | [desktop/README.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/main/desktop/README.md) |
+| `android/` | App Android nativa (Kotlin y Jetpack Compose), pruebas y README | [android/README.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/main/android/README.md) |
+| `unity/` | Proyecto Unity 6 (URP) «La Sala de los Retratos» y README | [unity/README.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/main/unity/README.md) |
+| `docker/` | Imagen y arranque de BaseX 11.9 | [docker/README.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/main/docker/README.md) |
+| `relay/` | Worker de Cloudflare y agente local del relevo público | [relay/README.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/main/relay/README.md) |
+| `scripts/` | Arranque, relevo, tokens y prueba de extremo a extremo | [scripts/README.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/main/scripts/README.md) |
+| `docs/` | Manuales, persistencia, decisiones, UML, API, proceso, defensa, decálogo y evidencias | [docs/README.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/main/docs/README.md) |
+| `openapi/` | Carpeta reservada; la copia real del esquema está en `docs/api/` | [docs/api/README.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/main/docs/api/README.md) |
+| `data/` | Datos locales generados (no versionados): `raw/potterdb`, `media`, `anr1`, `logs` | `docs/persistencia.md` |
+| `media/` | Recursos de imagen del repositorio | — |
+| `.github/workflows/` | `ci.yml` y `desktop.yml` | [docs/ci.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/main/docs/ci.md) |
+| `.githooks/` | Hooks `pre-commit`, `pre-push` y `commit-msg` | [docs/ci.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/main/docs/ci.md) |
 
-Las ramas cambian con el trabajo diario. Usa `git fetch` y `git branch -r` para ver el estado actual.
+## Backend (`backend/`)
 
-## Backend (`backend/`, rama `develop` y cambios en `feature/api-desktop`)
-
-API HTTP/JSON hecha con Python 3.12 y FastAPI. Usa `uv` para las dependencias (`pyproject.toml` y `uv.lock`). Dependencias principales: FastAPI, uvicorn, httpx, psycopg 3, pydantic-settings y python-multipart. En desarrollo: pytest, pytest-cov, Ruff, mypy en modo estricto y lxml.
-
-| Carpeta | Contenido |
-|---|---|
-| `app/api/` | Routers de `/api/v1` (`routes/auth.py`, `characters.py`, `media.py`, `sources_binary.py`, `sources_layers.py`, `sources_xml.py`, `exports.py`, `imports.py`, `snapshots.py`, `persistence.py`, `trace.py`) y `/health`. |
-| `app/services/` | Lógica sin conocimiento de HTTP: importación de PotterDB, normalizador, CSV, XML, medios, snapshots ANR1, persistencia, trazabilidad, salud, usuarios, evidencia y restauración. |
-| `app/repositories/` | Acceso a datos: `postgres.py`, `basex.py`, `xml_documento.py`, `anr1.py`, `usuarios.py`, `conexion.py`, `probes.py`. |
-| `app/models/` | Modelos Pydantic de entrada y salida. |
-| `app/core/` | Configuración, errores, logs, middleware, seguridad, defensas contra abuso, fechas, limpieza y contexto del `request_id`. |
-| `app/cli/` | Órdenes de consola: `narrativa`, `persistencia`, `purga`, `roles` y `usuarios`. |
-| `schemas/anuario.xsd` | Validación de los documentos XML de BaseX. |
-| `tests/` | Pruebas unitarias, de API y de integración (más de 40 archivos). |
-
-Diferencias de rama:
-
-- `develop` tiene capas XML y binaria, CRUD de personajes, medios, subida por trozos, importación, CSV, snapshots, mantenimiento, traza, salud y usuarios con contraseña.
-- `feature/api-desktop` añade sobre `develop`: `sources_layers.py` con lecturas de solo lectura para JSON, CSV y relacional; listado paginado `GET /api/v1/imports`; `POST /api/v1/characters/{slug}/restore-source`; marcas XML de la ficha (`campos_editados_xml`); desglose de conservados por almacén en la importación; migración `014` y pruebas `test_capas_y_restauracion.py`. Pendiente de integrar en `develop`.
-
-Arranque rápido (sin Docker, con dependencias instaladas):
-
-```bash
-cd backend
-uv sync --locked
-uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
+```text
+backend/
+├── app/
+│   ├── main.py              arranque FastAPI
+│   ├── api/                 deps, health y rutas v1
+│   ├── core/                configuración, seguridad, errores, defensas, logging y rutas
+│   ├── models/              pydantic: auth, csv, documento, personaje, errores…
+│   ├── repositories/        PostgreSQL y BaseX
+│   ├── services/            lógica de personajes, importación, CSV, XML, medios, copias, usuarios…
+│   ├── cli/                 roles, narrativa, persistencia, purga, usuarios, cargar_snapshot
+│   └── datos/               descripciones editoriales de la sala de Unity
+├── schemas/anuario.xsd      validación de la ficha XML
+├── tests/                   pytest con cobertura mínima del 85 %
+└── Dockerfile
 ```
 
-La referencia detallada del backend está en [backend/README.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/develop/backend/README.md). Las rutas están en [Uso de la API](API).
+La API se organiza en routers → servicios → repositorios. No hay ORM: el SQL está escrito a mano en `repositories/postgres.py` y siempre usa parámetros.
 
-## SQL (`sql/`, rama `develop`)
+## SQL (`sql/`)
 
-PostgreSQL es la verdad operativa. No hay ORM: el esquema, los tipos compuestos, los arrays y los índices están en SQL explícito.
+- Migraciones numeradas e idempotentes `001` a `016`. Se aplican con `sql/apply.sh` y se registran en la tabla `migracion` con su checksum.
+- `016_permisos.sh` crea el rol limitado `coffi_api` que usa la API y retira permisos sobrantes.
+- `queries/` contiene las consultas Q1–Q5 de §5.2 con sus evidencias `EXPLAIN`.
+- `tests/test_schema.sh` levanta un PostgreSQL 16 temporal y prueba migraciones, restricciones, índices y consultas.
 
-| Fichero | Contenido |
-|---|---|
-| `001_tipos.sql` | Tipos compuestos `tipo_ubicacion` y `tipo_varita`. |
-| `002_casas.sql` | Tabla `casa` y semilla de las cuatro casas. |
-| `003_importacion.sql` | Tabla `importacion` con el informe de cada pasada de PotterDB. |
-| `004_personaje.sql` | Tabla `personaje`, CHECK del compuesto y del slug, índices. |
-| `005_medio.sql` | Tabla `medio` con los metadatos de retratos y vídeos. |
-| `006_potterdb_identidad.sql` | `potterdb_id` único, `especie`, `genero` y `patronus`; más campos de `medio`. |
-| `007_importacion_cerrojo.sql` | Un solo `en_curso` en `importacion` (escritor único). |
-| `008_busqueda.sql` | Función `f_busqueda()` e índice de trigramas. |
-| `009_busqueda_alias.sql` | `f_busqueda_alias()`: alias sin notas ni nombres prestados. |
-| `010_busqueda_nombre_propio.sql` | `f_nombre_propio()` y `f_busqueda_nombre()`. |
-| `011_listado_personajes.sql` | El listado y `/houses` usan `f_nombre_propio()`. |
-| `012_topes_listas.sql` | Recorta `alias` a tres. |
-| `013_anuario_usuarios.sql` | `personaje.varitas` (texto con todas las varitas) y tabla `usuario` (contraseña PBKDF2, token fijo y rol `admin` o `basico`). |
-| `014_importacion_conservados_almacen.sql` | En `feature/api-desktop`: columnas `conservados_relational` y `conservados_xml` en `importacion`. |
+## Escritorio (`desktop/`)
 
-`apply.sh` aplica las migraciones en orden, una transacción por fichero, y las registra en la tabla `migracion` (versión, nombre, checksum y fecha). Es idempotente: salta las ya aplicadas y falla si su checksum ha cambiado.
+```text
+desktop/
+├── src/main/java/com/dm2/anuario/desktop/
+│   ├── Launcher / App       entrada y ciclo de vida JavaFX
+│   ├── api/                 ApiClient, Json, ApiException
+│   ├── config/              AppConfig (preferencias locales)
+│   ├── i18n/                I18n y 12 idiomas
+│   ├── model/               Character, CharacterPage, House, DocumentoXml, ImportReport, Usuario…
+│   ├── log/                 RegistroCliente, JsonLogFormatter, FiltroSecretos
+│   └── ui/                  controladores, vistas, informes, copias, accesibilidad
+├── src/main/resources/      FXML, CSS, fuentes, informes JRXML y mensajes
+└── src/test/java/           JUnit 5 + TestFX con Monocle headless
+```
 
-Contenido adicional:
+El JAR sombreado incluye JavaFX para Windows y Linux, las plantillas compiladas y las fuentes.
 
-- `queries/01`–`05`: consultas objeto-relacionales de §5.2 del contrato (lugar, alias con GIN, igualdad del compuesto, sustituir ubicación y renombrar lugar).
-- `explain/`: planes de ejecución que demuestran el uso de índices.
-- `tests/test_schema.sh`: prueba del esquema y de los planes.
-- `README.md`: orden de migraciones, decisiones y evidencias.
+## Android (`android/`)
 
-Referencia: [sql/README.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/develop/sql/README.md). Detalle en [Base de datos](Base-de-datos).
+Proyecto Gradle con un único módulo `app`:
 
-## Escritorio (`desktop/`, rama `feature/desktop`)
+- `data/`: `AnuarioApi` (OkHttp), modelos, `TokenVault` (AES-GCM con Android Keystore), `SettingsStore` y almacenamiento de subidas pendientes.
+- `media/`: `PortraitProcessor` (recorte 1:1, EXIF, reescalado y validación).
+- `ui/`: `AppRoot`, `AppViewModel`, navegación, estados, componentes, pantallas y tema Material 3.
+- `res/values` y `values-*`: textos en 12 idiomas.
 
-Cliente JavaFX 21 que se empaqueta en un único fat JAR para Windows y Linux con JDK 21. Usa Jackson 2.18.2 para JSON, JasperReports 6.21.3 para los informes PDF y PDFBox para las pruebas de los informes. Se compila con Maven (`pom.xml`).
+## Unity (`unity/`)
 
-| Carpeta o paquete | Contenido |
-|---|---|
-| `src/main/java/com/dm2/anuario/desktop/` | `App.java` y `Launcher.java` (arranque). |
-| `.../api/` | Cliente HTTP de la API, errores y JSON. |
-| `.../config/` | Configuración local del usuario. |
-| `.../i18n/` | Traducciones de la interfaz. |
-| `.../log/` | Log JSON del cliente, rotación y filtro de secretos. |
-| `.../model/` | Personajes, casas, usuarios, informe de importación y documentos XML. |
-| `.../ui/` | Pantallas y controladores: Inicio, Anuario, Ficha, Editor, Capas (documentos, consultas e importación), Ajustes, Usuarios, Ayuda, Acerca de, vista previa de informes, navegación, temas, atajos, iconos y mapa esquemático. |
-| `src/main/resources/css/` | Temas claro y oscuro y estilos de accesibilidad. |
-| `src/main/resources/fxml/` | Vistas de las pantallas. |
-| `src/main/resources/fonts/` | Fuentes Inter, Open Sans y Noto Sans SC (CJK) incrustadas. |
-| `src/main/resources/i18n/` | Textos en 12 idiomas: `es`, `en`, `eu`, `ca`, `gl`, `fr`, `de`, `it`, `pt`, `zh`, `ja`, `ru`. |
-| `src/main/resources/reports/` | Plantillas JasperReports de los informes (personaje y grupo). |
-| `src/test/` | 22 archivos de pruebas JUnit 5 y TestFX con Monocle headless, servidor HTTP simulado y comprobaciones con PDFBox. |
-| `README.md` | Índice del módulo y log JSON. |
+- Escena única `Assets/_Anuario/Escenas/Sala.unity` y prefabs `MOD_*` por sala.
+- `Scripts/`: Jugador, Magia, Interaccion, Juego, Ambiente, Api e Interfaz.
+- `Editor/`: menú **Anuario** (preparar escena, comprobar apoyos, medir rendimiento, borrar progreso…).
+- `Assets/_Anuario/Tests/EditMode`: pruebas de limpieza de textos y cifrado de la conexión.
+- `Herramientas/`: scripts de generación retirados; la escena se trabaja a mano desde diciembre de 2026.
+- Recursos con su origen y créditos en `Modelos/CREDITOS.txt`, `Audio/CREDITOS.txt` y `Texturas/`.
 
-Qué incluye la rama:
+## Docker, relevo y scripts
 
-- **Inicio** con usuario y contraseña (se canjean en `POST /api/v1/auth/token`).
-- **Anuario**, **Ficha**, **Editor**, **Ajustes** y **Usuarios** (solo rol `admin`).
-- **Capas**: tres pestañas (Documentos, Consultas e Importación). Lee `json`, `csv`, `xml`, `binary` y `relational`; edita los seis campos documentales del XML; lanza Q1–Q6; muestra el informe de importación o su detalle por ID.
-- **Medios**: retrato, vídeo y ubicación en la ficha; gestión de medios en la capa binaria.
-- **Restaurar**: devuelve a su valor de PotterDB los campos de fuente marcados como editados. El botón aparece en la ficha cuando la API lo permite (`feature/api-desktop`).
-- **Informes PDF**: de una persona o de un grupo (por casa o patrónus), con selección múltiple, vista previa, impresión y guardado del archivo.
-- **Accesibilidad**: tema, escala de letra (100, 115 y 130 %), movimiento reducido, foco visible, atajos y textos accesibles.
-- **Cobertura y CI**: JaCoCo exige un 80 % de líneas; `.github/workflows/desktop.yml` ejecuta `mvn -B verify` en Ubuntu y Windows.
+- `docker/basex/`: Dockerfile y `compose.yaml` propios para desarrollar con BaseX fuera del Compose raíz.
+- `relay/worker.js` y `relay/agent.js`: relevo HTTP sobre WebSocket.
+- `scripts/arrancar-coffi.ps1`: levanta Docker, migraciones, API y agente del relevo; es idempotente.
+- `scripts/desplegar-relay.sh`, `relay-coffi.ps1`, `reiniciar-relay.ps1`, `probar-token.sh`, `prueba-relay.sh` y `tunel-coffi.ps1` (alternativa por Quick Tunnel).
 
-Documentación y evidencias:
+## Documentación y evidencias (`docs/`)
 
-- [desktop/README.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/feature/desktop/desktop/README.md)
-- [docs/javafx-codigo.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/feature/desktop/docs/javafx-codigo.md)
-- [docs/evidencias/desktop-a11y.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/feature/desktop/docs/evidencias/desktop-a11y.md)
-- [docs/evidencias/desktop/maquetacion/README.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/feature/desktop/docs/evidencias/desktop/maquetacion/README.md)
-
-Los manuales `MANUAL_INSTALACION.md` y `MANUAL_USUARIO.md` están en la copia local pendientes de confirmar y subir a la rama. La rama tiene también restos antiguos del esqueleto del backend; el código funcional del backend está en `develop`.
-
-## Android (`android/`, rama `feature/android`)
-
-App nativa en Kotlin 2.0.21 y Jetpack Compose con Material 3.
-
-| Dato | Valor |
-|---|---|
-| Cámara | CameraX 1.4 (`ImageCapture` y `VideoCapture`/`Recorder`) |
-| GPS | `FusedLocationProviderClient` (Play Services Location 21.3) |
-| Red | OkHttp 4.12 sobre la API `/api/v1` |
-| Gradle / AGP | 8.9 / 8.7.3 |
-| SDK | `compileSdk` 35, `targetSdk` 35, `minSdk` 26 |
-| Idiomas | Español (por defecto) e inglés |
-
-Estructura del código (`app/src/main/java/com/protocolcoffi/anuario/`):
-
-- `AnuarioApplication.kt` y `MainActivity.kt`: arranque, sesión de API, carga de imágenes con `Authorization` e idioma.
-- `data/`: modelos, ajustes y cliente OkHttp.
-- `media/`: recorte 1:1, reescalado y validación del retrato.
-- `ui/`: navegación, estado y pantallas (Anuario, Ficha, Autorretrato, Vídeo, GPS y Ajustes), componentes y tema.
-
-La URL y el token no se compilan: se escriben en la app, en **Ajustes de conexión**. Se explica en [Puesta en marcha](Puesta-en-marcha).
-
-Límites conocidos (README del módulo):
-
-- Solo consume la API; no implementa el CRUD ni las capas.
-- El vídeo se sube en una sola petición `PUT`; el troceado de 5 MB del backend existe, pero este cliente aún no lo usa.
-- No guarda copia local de medios.
-
-Referencia: [android/README.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/feature/android/android/README.md).
-
-## Unity (`unity/`, rama `feature/unity-escenario`)
-
-Proyecto Unity 6 (6000.3.24f1) con URP. Es un escape room en primera persona llamado «La Sala de los Retratos»: el jugador explora salas, consigue los emblemas de las cuatro casas, libera a Dobby, reúne las páginas del anuario y escapa. Los retratos de las paredes son los alumnos y sus fotos y fichas vienen de la API.
-
-| Carpeta | Contenido |
-|---|---|
-| `Assets/_Anuario/Escenas/` | `Sala.unity`, la escena principal. |
-| `Assets/_Anuario/Prefabs/` | Módulos de sala y piezas reutilizables (antorchas, retratos, cofres, emblemas, etc.). |
-| `Assets/_Anuario/Scripts/` | Código por tema: `Jugador/`, `Magia/`, `Interaccion/`, `Juego/`, `Ambiente/`, `Api/`, `Interfaz/`. |
-| `Assets/_Anuario/Editor/` | Menú «Anuario» del editor y comprobaciones. |
-| `Assets/_Anuario/Tests/EditMode/` | Pruebas de limpieza de texto que llega de la API. |
-| `Assets/_Anuario/Modelos/`, `Texturas/`, `Materiales/`, `Audio/`, `Shaders/` | Recursos del juego con sus créditos. |
-| `Herramientas/` | Scripts de apoyo usados al principio; retirados del trabajo diario. |
-
-Conexión con la API: nombre, foto y ficha se piden a la API. La URL y el token se leen en este orden: lo guardado en **Ajustes** del juego, un archivo `api.local.json` junto al `.exe` (o en `unity/` en el editor) y `Resources/ApiAnuario.json`. Sin conexión el juego sigue funcionando con retratos en caché o un lienzo de repuesto.
-
-Controles: WASD y ratón (o sticks en mando) para moverse y mirar; E para usar, hablar o coger; 1, 2 y 3 con clic para los hechizos; Esc para pausa; F1 para calidad gráfica. La build es para Windows x86-64. El idioma se elige en Ajustes (español e inglés).
-
-Referencia y pasos detallados: [unity/README.md](https://github.com/dm2-ethazi/Reto3-Protocol-Coffi/blob/feature/unity-escenario/unity/README.md).
-
-## Infraestructura, relevo y scripts (`develop`)
-
-- `compose.yaml`: servicios `db`, `basex`, `migrator` y `api`.
-- `docker/basex/`: Dockerfile y `arranque.sh` de BaseX 11.9; también hay un `docker/basex/compose.yaml` para levantar solo BaseX en desarrollo.
-- `relay/`: `worker.js` (Worker de Cloudflare), `agent.js` (agente local) y `package.json`.
-- `scripts/`:
-  - `arrancar-coffi.ps1` y `arrancar-coffi.cmd`: arrancan Docker, las bases, la API y el agente del relevo; es idempotente y se puede lanzar al iniciar sesión.
-  - `desplegar-relay.sh`: despliega el Worker y crea la clave y la URL pública.
-  - `relay-coffi.ps1`, `reiniciar-relay.ps1`: gestionan el agente local.
-  - `tunel-coffi.ps1`: alternativa con Cloudflare Quick Tunnel.
-  - `probar-token.sh`: prueba los tokens contra la API local y la URL pública.
-  - `prueba-relay.sh`: prueba de extremo a extremo del relevo con vídeo.
-- `.github/workflows/ci.yml`: integración continua de `develop`.
-- `.github/workflows/desktop.yml`: integración continua del escritorio en `feature/desktop` (Ubuntu y Windows).
-- `.githooks/`: hooks de commit, push y mensaje.
-- `docs/ci.md`: explicación de la CI y de los hooks (rama `develop`).
-- `tools/`: carpeta ignorada por Git con `bun.exe` y `cloudflared.exe` para el agente del relevo y el túnel.
-
-## Datos generados (`data/`, `media/`)
-
-No se versionan (solo queda `.gitkeep`). Al ejecutar el sistema aparecen:
-
-| Ruta | Contenido |
-|---|---|
-| `data/raw/potterdb/<import_id>/pagina-NNNN.json` | Páginas crudas de PotterDB con su sha256 y fecha. |
-| `data/raw/potterdb/indice.json` | Última copia conocida de cada página. |
-| `data/media/` | Retratos y vídeos publicados. |
-| `data/anr1/<snapshot_id>.anr` | Snapshots ANR1 v2. |
-| `data/restored/<id>/` | Restauraciones verificadas de un snapshot. |
-| `data/logs/` | Logs JSON rotados. |
-| `data/uploads/` | Sesiones temporales de subida por trozos. |
-| `data/persistence/` | Estado de cada ejecución de mantenimiento. |
-| `data/relay-key.txt`, `data/relay-public.txt`, `data/tunel-url.txt` | Secreto y URL del relevo y URL del túnel. |
-
-`openapi/` sigue reservada: la API ya publica `/openapi.json` y `/docs`, pero la copia del esquema y la colección de peticiones que pide el contrato en `docs/api/` están pendientes.
-
-Volver al [índice de la wiki](Home).
+- `instalacion.md`, `uso.md`, `persistencia.md`, `decisiones.md`, `decalogo.md`, `proceso.md`, `defensa.md`, `javafx-codigo.md`, `ci.md`.
+- `uml/`: 14 diagramas con fuente `.mmd`, imagen `.png` y `generar.sh`.
+- `api/`: `openapi.json`, colección de Postman y `generar_coleccion.py`.
+- `evidencias/`: `backend/` (prueba integrada), `android/` (capturas), `unity/` (capturas), `desktop/` (aceptación, accesibilidad, maquetación, medios, restaurar, log).

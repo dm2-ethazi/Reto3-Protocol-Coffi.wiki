@@ -1,125 +1,80 @@
 # Arquitectura general
 
-## Idea principal
+El sistema tiene tres clientes, una API propia y varias formas de persistencia. Solo la API habla con las bases de datos. Los clientes nunca leen ficheros del servidor ni se conectan a PostgreSQL o BaseX.
 
-El sistema tiene tres niveles y una prohibición explícita:
+![Despliegue](https://raw.githubusercontent.com/dm2-ethazi/Reto3-Protocol-Coffi/main/docs/uml/01-despliegue.png)
 
-1. **Clientes**: presentan datos y capturan medios. Son el escritorio JavaFX, Unity 3D y Android.
-2. **Backend y API**: concentra reglas, validaciones, transformaciones, trazabilidad y logs.
-3. **Persistencia**: guarda cada dato en la capa que le corresponde.
+## Piezas
 
-Ningún cliente abre conexión directa a PostgreSQL o BaseX ni guarda una copia local del anuario. Los tres hablan el mismo contrato HTTP/JSON bajo `/api/v1`. Por eso lo que se captura en Android aparece en el escritorio y en Unity en la consulta siguiente.
-
-Regla que ordena el diseño: **un dueño por dato**. Cada campo tiene una sola capa dueña y las demás no lo copian. Las claves (`slug`, `potterdb_id`, nombre como título del XML, alias para Q2 y casa como colección) se repiten solo como índice de consulta, nunca como segunda verdad.
-
-## Componentes
-
-| Componente | Tecnología | Responsabilidad | Dónde está |
+| Pieza | Tecnología | Responsabilidad | Dónde |
 |---|---|---|---|
-| Backend y API | Python 3.12 y FastAPI | API propia, autenticación, importación de PotterDB, normalización, validación, escritura en la capa dueña, trazas y logs | `backend/` (rama `develop`; cambios nuevos en `feature/api-desktop`) |
-| PostgreSQL 16 | PostgreSQL | Verdad operativa: identidad, relaciones, integridad, búsqueda y mecanismos objeto-relacionales | `sql/`, servicio `db` |
-| BaseX 11 | BaseX | Ficha documental en la colección `anuario`, con XSD, XPath/XQuery y modificación persistente | `docker/basex/`, servicio `basex` |
-| Medios | Ficheros | Retratos y vídeos en `data/media`; metadatos en la tabla `medio` de PostgreSQL | `data/media/` |
-| Snapshot ANR1 v2 | Binario | Paquete del anuario completo (manifiesto, CSV por tabla, XML, medios, índice, CRC32 y sha256) para exportar, verificar y restaurar sin red | `data/anr1/` |
-| JSON de origen | JSON | Página cruda de PotterDB con su sha256 y fecha; permite reimportar sin red | `data/raw/potterdb/` |
-| CSV | Texto | 23 columnas de `personaje`, UTF-8 y RFC 4180; se calcula en streaming y no se guarda | Se genera en cada petición |
-| Logs | JSON | Eventos con `request_id`, rotación de 10 MB × 5 en el servidor y filtro de secretos. El escritorio tiene su propio log JSON con rotación de 1 MB × 5 | `data/logs/` y `~/.anuario-desktop/logs/` |
-| Escritorio | JavaFX 21 | Consulta, CRUD, reseña XML, capas y consultas Q1–Q6, usuarios, medios e informes PDF | `desktop/` (rama `feature/desktop`) |
-| Android | Kotlin y Jetpack Compose | Consulta, autorretrato, vídeo de 60 s y GPS de lugar muggle | `android/` (rama `feature/android`) |
-| Unity | Unity 6 (URP) | Sala de los Retratos: recorrido en primera persona y fichas pedidas a la API | `unity/` (rama `feature/unity-escenario`) |
-| Relevo público | Node.js en Cloudflare Workers y agente local con Bun | Publica solo la API por HTTPS para Android y Unity | `relay/` (rama `develop`) |
+| Backend y API | Python 3.12 y FastAPI | Autenticación, validación, normalización, escritura en la capa dueña, trazas y logs | `backend/` |
+| PostgreSQL | PostgreSQL 16 | Verdad operativa: personajes, casas, medios, importaciones y sesiones | `sql/` y `compose.yaml` |
+| BaseX | BaseX 11.9 | Ficha documental XML: nacimiento, muerte, familia, puestos, títulos y reseña | `docker/basex/` |
+| Medios | Ficheros en `data/media` | Fotos y vídeos, con referencia y sha256 en PostgreSQL | `data/media` |
+| CSV | Cálculo al pedirlo | Exportación e importación del catálogo en 23 columnas | `backend/` |
+| Copia binaria | Formato propio ANR1 v2 | Copia fechada y verificable de tablas, XML y medios | `data/anr1` |
+| Relevo | Cloudflare Worker y agente local | Publica la API por HTTPS sin abrir puertos del servidor | `relay/` |
+| Escritorio | JavaFX 21 y JasperReports | Consulta, CRUD, capas, informes PDF, usuarios y copias | `desktop/` |
+| Android | Kotlin, Jetpack Compose y CameraX | Consulta táctil, autorretrato, vídeo de 60 s y GPS | `android/` |
+| Juego | Unity 6, URP e Input System | Escape room «La Sala de los Retratos» con retratos de la API | `unity/` |
 
-## Capas de persistencia y dueño de cada dato
-
-| Capa | Qué guarda | Quién escribe | Cómo se comprueba |
-|---|---|---|---|
-| JSON | Página cruda de PotterDB con sha256 y fecha | Solo el importador; por API es de solo lectura | Reimportar sin red y sin duplicar |
-| CSV | 23 columnas de `personaje` | Se calcula desde PostgreSQL; por API es de solo lectura | Exportar e importar con el mismo `row_hash` |
-| XML (BaseX) | `nacimiento`, `muerte`, `familia`, `puestos`, `titulos`, `resena` y la marca `control` | `PUT/POST/DELETE /sources/xml/characters` (solo los seis campos documentales) | Consultas Q1–Q6 y relectura tras reiniciar BaseX |
-| Relacional (PostgreSQL) | Identidad y relaciones: casa, rol, varita, ubicación, alias, especie, género, patrónus, `vivo`, metadatos de medios, `campos_editados` | CRUD en `/characters` y rutas de medios | Tipo compuesto, array y CRUD real |
-| Medios | Bytes de retratos y vídeos | Rutas de medios y `/sources/binary` | `Range`/`ETag` y suma sha256 |
-| ANR1 v2 | Snapshot completo del anuario | Exportar y restaurar | CRC32 y sha256 por entrada |
-
-La rama `feature/api-desktop` añade vistas de solo lectura para JSON, CSV y relacional en `/sources/json`, `/sources/csv` y `/sources/relational`. Cualquier escritura en esas capas devuelve `409 LAYER_READ_ONLY`. `develop` todavía solo expone las vistas XML y binaria.
-
-Propiedad de los campos:
-
-- **Fuente (manda PotterDB):** nombre, nombre original, especie, género, casa, patrónus, vivo, varita, alias, nacimiento, muerte, familia, puestos y títulos.
-- **Propios (manda la aplicación):** descripción, reseña, rol, ubicación GPS, retrato, vídeo y duración.
-- **Claves (solo consulta):** `slug`, `potterdb_id`, nombre como título del XML, alias para Q2 y casa como colección.
-
-Edición de campos de fuente:
-
-- Cada almacén guarda su propia marca. En PostgreSQL, la columna JSONB `campos_editados` de `personaje`. En BaseX, el elemento `control` del documento.
-- La importación refresca los campos de fuente salvo los marcados; nunca toca los campos propios.
-- `resena`, GPS, rol y medios no se tocan en la importación.
-- Un personaje borrado tiene una lápida (`borrado_en`) y no reaparece al reimportar.
-- La restauración de un campo editado a su valor de PotterDB (`POST /characters/{slug}/restore-source`, contrato §4.2.2) está implementada en `feature/api-desktop` y responde `{restaurados: {postgres, xml}, omitidos, personaje}`. En `develop` todavía no está.
-
-## Recorrido del dato
-
-1. El importador pide páginas a PotterDB (`page[size]=100`) y guarda cada página tal cual llega, con su sha256 y su fecha, en `data/raw/potterdb/<import_id>/pagina-NNNN.json`.
-2. Normaliza los datos: aplana campos anidados, convierte nulos y cadenas vacías en `NULL`, pasa el texto a NFC con `trim`, limpia alias sin vacíos ni duplicados y limita las listas (3 alias, 5 familiares y 3 puestos).
-3. Empareja por `potterdb_id` y, si no existe, por `slug`. Escribe en PostgreSQL con `INSERT ... ON CONFLICT` y respeta los campos marcados en `campos_editados`. Calcula `row_hash` solo con los campos de fuente.
-4. Escribe la ficha documental en BaseX: valida contra el XSD y sustituye cada campo de fuente salvo el marcado en `control`; conserva `resena` y `control`. Si cambia la casa, mueve el documento de colección.
-5. Recalcula `vivo` desde la muerte del documento y lo guarda en PostgreSQL en la misma petición que escribe el XML.
-6. Los medios van a `data/media`; PostgreSQL guarda MIME, tamaño, ruta, póster y sha256.
-7. El CSV se calcula desde PostgreSQL cuando un cliente lo pide. No hay fichero que actualizar.
-8. Los clientes consultan la API. Cada escritura va a la capa dueña del campo.
-9. `GET /characters/{slug}/trace` dice en qué capas está el personaje y con qué checksum. `verify`, `reconcile` y `rebuild` comparan y reparan sin copiar datos entre capas.
-
-El seguimiento se apoya en cuatro valores: `slug`, `potterdb_id`, `import_id`, `row_hash` y el estado `borrado_en`.
+![Componentes](https://raw.githubusercontent.com/dm2-ethazi/Reto3-Protocol-Coffi/main/docs/uml/02-componentes.png)
 
 ## Despliegue
 
-El núcleo se levanta con Docker Compose (`compose.yaml` en la rama `develop`):
+Docker Compose levanta el servicio completo en la red interna `anuario-net`:
 
-| Servicio | Imagen o construcción | Puertos | Volumen |
-|---|---|---|---|
-| `db` | `postgres:16-alpine` | No publica puertos; se alcanza como `db:5432` en la red interna | `pgdata` |
-| `basex` | Se construye desde `docker/basex` (BaseX 11.9 sobre Temurin JRE 21) | No publica puertos; se alcanza como `basex:8984` | `basexdata` |
-| `migrator` | `postgres:16-alpine` con `sql/apply.sh` | No aplica; se apaga tras aplicar las migraciones | `./sql` en solo lectura |
-| `api` | Se construye desde `backend/` (Python 3.12, FFmpeg) | Publica `127.0.0.1:8000:8000`; es el único servicio expuesto | `./data` en `/app/data` |
+| Servicio | Imagen o construcción | Qué hace |
+|---|---|---|
+| `db` | `postgres:16-alpine` | Base operativa en el volumen `pgdata` |
+| `basex` | `docker/basex` | BaseX 11.9 con la base `anuario` y la colección por casa |
+| `migrator` | `postgres:16-alpine` | Aplica `sql/apply.sh`, `016_permisos.sh` y termina; es idempotente |
+| `api` | `backend/Dockerfile` | API en `127.0.0.1:8000`; monta `./data` en `/app/data` |
 
-Salida a internet:
+Solo la API publica un puerto y solo en localhost. PostgreSQL (5432) y BaseX (8984, HTTP por la red interna) no salen al exterior.
 
-- **Relevo (`relay/`)**: es la solución que usa el repositorio. El agente local abre un WebSocket saliente al puerto 443 del Worker en Cloudflare y el Worker reenvía las peticiones. La URL pública es `https://coffi-relay.coffi-anuario.workers.dev`. Se eligió porque la red del equipo bloquea el puerto 7844 que necesita Cloudflare Quick Tunnel.
-- **Cloudflare Quick Tunnel** (`scripts/tunel-coffi.ps1`): alternativa documentada en el contrato. Publica solo `http://127.0.0.1:8000` como `https://<aleatoria>.trycloudflare.com`, sin cuenta ni dominio. Se mantiene mientras el proceso y el PC estén encendidos.
+Desde otros equipos se entra por el **relevo** de Cloudflare (`relay/`): un agente local abre un WebSocket saliente al puerto 443 del Worker y este le reenvía las peticiones con streaming, incluidas las subidas de vídeo por trozos y los `Range`/206. La red del centro bloquea el puerto que necesita Cloudflare Quick Tunnel (7844), por eso se eligió este relevo. El Worker añade `X-Coffi-IP` para que la API aplique cuotas por visitante cuando `API_CONFIAR_RELEVO=true`.
 
-Solo la API cruza el puerto público. PostgreSQL (5432) y BaseX (8984) no se publican. Las rutas de servicio `/health`, `/docs` y `/openapi.json` son públicas de solo lectura; el resto de rutas de negocio exigen `Authorization: Bearer <token>`.
+## Autenticación y permisos
 
-```mermaid
-flowchart LR
-  subgraph clientes [Clientes]
-    D[Escritorio JavaFX]
-    A[Android Kotlin]
-    U[Unity 3D]
-  end
-  R[Relevo HTTPS / Tunel] --> API[API FastAPI /api/v1]
-  D -->|HTTP/JSON + Bearer| API
-  A -->|HTTPS/JSON + Bearer| R
-  U -->|HTTP/JSON + Bearer| API
-  API --> PG[(PostgreSQL 16)]
-  API --> BX[(BaseX 11)]
-  API --> M[data/media]
-  API --> ANR[data/anr1]
-  API --> RAW[data/raw/potterdb]
-  API -.->|importa| P[PotterDB]
-  API --> LOG[data/logs]
-```
+- **Escritorio y Android** no llevan ningún token: se entra con usuario y contraseña. El servidor crea una sesión que caduca (12 horas, o 30 días si se marca «recordar» en Android) y solo guarda en PostgreSQL el SHA-256 de su token.
+- **Unity** lleva un token cifrado de solo lectura. No puede modificar nada y se puede anular cambiando `API_TOKENS` en el servidor.
+- Hay dos roles de cuenta: **básico** (consulta y edita personajes) y **administración** (además gestiona usuarios, importaciones, copias y mantenimiento).
+- Las rutas públicas de servicio son `/health`, `/openapi.json` y `/docs` (la documentación interactiva se oculta ante cabeceras de reenvío salvo `API_DOCS_PUBLICAS=true`).
 
-## Flujo de una captura
+Los detalles están en [Seguridad](Seguridad) y en `backend/README.md`.
+
+## Recorrido de una captura
 
 Ejemplo con un autorretrato o un vídeo desde Android:
 
-1. Android pide el token en Ajustes y envía el binario por HTTPS con `Authorization: Bearer`.
-2. La petición entra por el relevo o el túnel y llega a `api`.
-3. La API valida MIME real, tamaño y duración; confina la escritura a `data/media`.
-4. Los bytes se escriben en `data/media`; los metadatos van a la tabla `medio` de PostgreSQL; la narrativa de la ficha va a BaseX cuando corresponde; el CSV se recalcula cuando se pide.
-5. El escritorio, Unity y la propia app Android ven el cambio en la consulta siguiente. El `request_id` aparece en el log.
+1. Android inicia sesión y envía el binario con `Authorization: Bearer`.
+2. La petición entra por el relevo y llega a la `api`.
+3. La API valida MIME real, tamaño, duración con `ffprobe` y confina la escritura a `data/media`.
+4. Los bytes se escriben en `data/media`; los metadatos van a la tabla `medio` de PostgreSQL; la parte narrativa va a BaseX cuando corresponde; el CSV se calcula cuando se pide.
+5. Los demás clientes ven el cambio en su siguiente consulta. El `request_id` de la respuesta enlaza con la línea del log.
 
-## Flujo de una importación
+## Recorrido de una importación
 
-El detalle está en [Base de datos](Base-de-datos) y en el contrato (§4.2). En resumen: se guarda el JSON original, se normaliza, se escribe PostgreSQL con `ON CONFLICT` y marcas, se regenera el documento XML en BaseX salvo los campos marcados y se cierra el informe con altas, actualizaciones, descartes y conservados por edición. Si BaseX falla durante la importación, el fallo se registra en el log y no deshace PostgreSQL: `verify` lista el documento que falte y `reconcile` lo crea. La escritura directa en BaseX sí responde `503 BASEX_UNAVAILABLE` y no se aplica a medias.
+1. Descarga páginas de PotterDB (JSON original guardado con sha256 y fecha).
+2. Limpia y normaliza nulos, espacios, Unicode y alias.
+3. Descarta lo que no es alumnado o profesorado de Hogwarts.
+4. Empareja por `potterdb_id` y, si no existe, por `slug`.
+5. Escribe PostgreSQL en una transacción con `ON CONFLICT`, respetando los campos marcados en `campos_editados`.
+6. Genera el documento XML en BaseX (colección de su casa, validado con XSD) salvo los campos marcados en BaseX.
+7. Añade retrato si falta y la descripción editorial de los personajes de la sala de Unity si está vacía.
 
-Volver al [índice de la wiki](Home).
+Si BaseX falla durante la importación directa, la respuesta es `503 BASEX_UNAVAILABLE` y no se aplica nada a medias; para lo que ocurre por fuera de la API existe `POST /persistence/run` con los modos `verify`, `reconcile` y `rebuild`.
+
+## Un dueño por dato
+
+Cada almacén manda sobre sus campos para no tener copias que sincronizar. La tabla completa está en [Base de datos](Base-de-datos) y en `docs/persistencia.md`.
+
+![Recorrido del dato](https://raw.githubusercontent.com/dm2-ethazi/Reto3-Protocol-Coffi/main/docs/uml/14-actividad-flujo-dato.png)
+
+## Código y despliegue de cada cliente
+
+- **Escritorio:** fat JAR con JavaFX para Windows y Linux, vistas FXML, CSS propio, informes JasperReports y pruebas JUnit/TestFX con Monocle. Ver `docs/javafx-codigo.md`.
+- **Android:** una actividad Compose con estado en ViewModel, cliente OkHttp, token de sesión cifrado en Android Keystore y subida reanudable de vídeo.
+- **Unity:** escena `Sala.unity` con prefabs por sala, scripts por tema, Input System para teclado, ratón y mando, y conexión de solo lectura a la API con caché de retratos.
